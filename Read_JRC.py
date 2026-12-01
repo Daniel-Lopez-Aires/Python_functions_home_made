@@ -5977,7 +5977,7 @@ def ICPMS_MultiBar_plotter_N(
     Title='ICPMS Multi-Bar Plot',
     Savename='Plot1',
     Log_y=False,
-    Font=18):
+    Font= Font):
     '''
     Generalized ICPMS multi-bar plotter for N datasets and M elements.
 
@@ -6241,7 +6241,8 @@ def PFO_fit(t, Q, delta_t=0, delta_Q =0, p_0 = None,
     casted into linear form:
             ln (Qe - Q) = ln Qe - K_1t,
     And the Qe-Q you compute by using the experimetnal Qe, from the 
-    graph, and from the fit you get the other. Bro, WFT??????
+    graph, and from the fit you get the other. But since that does not make
+    any sense, I will not do that.
     
     So I do the fit. You may need to select certain time intervals, 
     and not all of them. 
@@ -6254,7 +6255,7 @@ def PFO_fit(t, Q, delta_t=0, delta_Q =0, p_0 = None,
         .t, Q: df series containing the time and Q(t) data. Expected the averaged values
             . Must have same index as the df columns in order to plot them!!
         .delta_t/Q: df with the errors of t and Q. Default value = 0, since I do not use them!
-        .p_0 = None: initial stimation of the fit parameters. 
+        .p_0 = Initial stimation of the fit parameters, [Qe, K]. Default: None
         .x_label, y_label= x and y label, for the plot. Default value: 'x' and 'y'
         .Title = '' : title to add after 'Linear fit '
         .save_name = filename of the fit plot, if it wants to be save. Default value = '' ==> no saving.
@@ -6268,6 +6269,9 @@ def PFO_fit(t, Q, delta_t=0, delta_Q =0, p_0 = None,
         .df series with all the relevant info, from the fit and computed quantities, errors (quadratic propagation) included
             The input units define those units!! Remember saltpepper!
     
+    ---------------- To Do:
+    . Put initial stimation for the non lin fit?
+    . Create subroutines, for lin fit and non lin fit?
     
     '''    
     ############# 0.1) Folder creation ###############
@@ -6285,13 +6289,15 @@ def PFO_fit(t, Q, delta_t=0, delta_Q =0, p_0 = None,
 
     
     ######## 0.2) Fit eq #########
-    def PFO_eq(x, C_1, C_2):            #equation to fit!
-        return C_1 * (1 - np.exp(-C_2 * x))
+    def PFO_eq(x, Qe, K):            #equation to fit!
+        return Qe * (1 - np.exp(-K * x))        #x would be time
 
 
     ############# 1)Fit ######################
+    print('For the PFO fit, I am not giving initial paramteres stimation, which might give problems!')
     param, cov = curve_fit(PFO_eq, t, Q, p0 = p_0)  
         #easy, in principle! No initial stim of parameters given!
+        
     std = np.sqrt(np.diag(cov))     
         #std, since a cov amtrix is returned (read in the raw code)
     

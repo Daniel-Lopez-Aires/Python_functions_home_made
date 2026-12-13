@@ -75,7 +75,7 @@ N_A = 6.022e23                              #[part/mol] Avogadro Number
 Isot rele Cs are from the Cs sep
 """
 Font = 25      #Fontsize, for the plots (ticks, legends)           
-Font_labelAx = 30 		#Font for the label of the axis
+Font_labelAx = 35 		#Font for the label of the axis
         #3 is too much, if other font is 20
 Markersize = 10#7           #markersize for all the plots
 Linewidth = 3       #Linewidth, for error and hlines and so
@@ -1881,22 +1881,23 @@ def ICPMS_KdQe_calc (df_dat, df_dat_std, df_VoM_disol, df_m_be,
         C_eq = concentration at equilibrium [M]
         m = mass of dry bentonite [g]
         V = volume of the solution [L]
-        Q_e = absorbed quantity in equil [g soluto / g bent]
+        Q_e = absorbed quantity in equil [mol soluto / g bent]
         
-    In our case, that we measure C in ppb = ng soluto /g disol, we need to mutiply
-    by g tot / m bent, to achieve the same units in Q_e!! And we do not have
-    equilibirum since its kinetic, so Qe, Ke ==> Q(t), K(t). 
+    In our case, that we measure C in ppb = ng soluto /g disol, 
+    we need to mutiply by g tot / m bent, to achieve the same
+    units in Q_e!! And we do not have equilibirum since its
+    kinetic, so Qe, Ke ==> Q(t), K(t). 
     
     ICPMS data sorted in replicates order: 1_1, 1_2,... 2_1, 2_2,...
     being sample 1 the blank (C_0)
 
-    Necessary that the data contain no Div0, ensure in the excel by using the 
-    iferror(operation, 0) function!
+    Necessary that the data contain no Div0, ensure in the excel by
+    using the iferror(operation, 0) function!
     
-    Note this requires a df series with the volume, that you were not measuring
-    in the first exp
-    (up to 8/23). Note ten that units are involved!. If measuring mass ing and 
-    volumes in L, Q
+    Note this requires a df series with the volume, that you were
+    not measuring in the first exp
+    (up to 8/23). Note ten that units are involved!. If measuring 
+    mass ing and volumes in L, Q
 
 
     *Inputs:
@@ -6073,7 +6074,7 @@ def ICPMS_MultiBar_plotter_N(
 #--------------------------------------------
 def PSO_fit(t, Q, delta_t=0, delta_Q =0, folder_name = 'Fits', 
     x_label = 'x', y_label = 'y', Color = 'b', save_name = '', 
-    Title = 'Linear PSO fit', Fit_type = 1):    
+    Title = 'Linear PSO fit', Fit_type = 1, npo = 100):    
     '''
     Function to do and compute some variables relevant to the PSO 
     (pseudo second order) kinetic model. THis model comes from
@@ -6087,41 +6088,47 @@ def PSO_fit(t, Q, delta_t=0, delta_Q =0, folder_name = 'Fits',
     THe solution of that eq can be casted in linear form:
         t/Q(t) = 1/KQ_e**2 + t/Q_e
         
-    so, plotting t/Q(t) vs t is linear (y = ax + b), being 1/Q_e the
-    slope, and 1/KQ_e**2 the intercept. 
+    so, plotting t/Q(t) vs t is linear (y = ax + b), being 1/Q_e 
+    the slope, and 1/KQ_e**2 the intercept. 
     For the fit I will use my fit function.
     
-    You may need to select certain time intervals, and not all of them.
-    Note the units are defined by t and t/Qt!
+    You may need to select certain time intervals, and not all of 
+    them. Note the units are defined by t and t/Qt!
     
-    Note I add + (LR) to the column name in the fit serie!! Watch out, 
-    maybe you need to modify it in the future??????
+    Note I add + (LR) to the column name in the fit serie!! Watch
+    out,  maybe you need to modify it in the future??????
     
     *Inputs
-        .t, Q: df series containing the time and Q(t) data. Expected the averaged 
-        values. They Must have same index as the df columns in order to plot them!!
-        .delta_t/Q: df with the errors of t and Q. Default value = 0, since I do
-        not use them!
-        .x_label, y_label= x and y label, for the plot. Default value: 'x' and 'y'
+        .t, Q: df series containing the time and Q(t) data. 
+        Expected the averaged values. They Must have same index as
+        the df columns in order to plot them!!
+        .delta_t/Q: df with the errors of t and Q. Default 
+        value = 0, since I do not use them!
+        .x_label, y_label= x and y label, for the plot. Default 
+        value: 'x' and 'y'
         .Title = '' : title to add after 'Linear fit '
-        .save_name = filename of the fit plot, if it wants to be save. Default 
-        value = '' ==> no saving.this variable is followed by .png for savinf
+        .save_name = filename of the fit plot, if it wants to be 
+        save. Default value = '' ==> no saving.this variable is
+        followed by .png for savinf
         .Color = 'b': color for the plot
         .Folder_name: folder name, where to store the fit plots
-        .Fit type: number to indnicate fit type. 1 = linear (default). 0 for non linear
-         else will return NaN
+        .Fit type: number to indnicate fit type. 1 = linear (default). 
+        0 for non linear else will return NaN
+        . npo. Number of points for the fit plotting. Default: 100
     
     *Outputs
         Depending on the fit type it will return 1 or 3 df:
-        .1st a df series with all the relevant info, from the fit and computed 
-        quantities, errors (quadratic propagation) included The input units 
-        define those units!! Remember saltpepper!
+        .1st a df series with all the relevant info, from the fit 
+        and computed quantities, errors (quadratic propagation) 
+        included The input units define those units!! Remember 
+        saltpepper!
         . FOr the lin fit, It will also return
             .df with t/Q
             .df with std(t/Q)
     
     #------------- To Do -----------
-        -Non linear fit version, to be developed still, not work well
+        -Non linear fit version, to be developed. It does not
+        provide good fits! Neither the values given seem to okay
     
     '''    
     ############# 0) Folder creation ###############
@@ -6137,7 +6144,11 @@ def PSO_fit(t, Q, delta_t=0, delta_Q =0, folder_name = 'Fits',
     if not os.path.exists(path_bar_pl):
         os.makedirs(path_bar_pl)
 
-
+    #           1) Fitting
+    def PSO_eq(t, Qe, K):  
+        #t the independent variable, other parameterets
+        return Qe**2*K*t/(1+ Qe*K*t)
+    
     if Fit_type==1:                     #Linear fit type
         #
         t__Q = t / Q          #t/Q(t) for S
@@ -6164,10 +6175,8 @@ def PSO_fit(t, Q, delta_t=0, delta_Q =0, folder_name = 'Fits',
                             #Delta(K) np.abs() so its always >0
         fit['%rsd K'] = fit['\Delta(K)']/fit['K']*100
         
-    elif Fit_type ==0:                                    #Non linear tyoe
+    elif Fit_type == 0:     #Non lin fit
 
-        def PSO_eq(t, Qe, K):       #t the independent variable, other parameterets
-            return Qe**2*K*t/(1+ Qe*K*t)
     
         #Initial paratermers for the guess
         Qe0 = np.nanmax(Q)
@@ -6195,12 +6204,29 @@ def PSO_fit(t, Q, delta_t=0, delta_Q =0, folder_name = 'Fits',
         '%rsd Qe': dQe/np.abs(Qe)*100,'K': K, '\Delta(K)': dK,
         '%rsd K': dK/K * 100, 'r': R2})
         
+        #Pplotting non lin fit
+        t_vector = np.linspace(min(t),max(t),npo)  #for the fit plotting
+
+        fig = plt.figure(figsize=(11,8))  #width, heigh 6.4*4.8 inches by default
+        ax = fig.add_subplot(111)
+        ax.errorbar(t, Q, delta_Q, delta_t, 'o', color = Color, 
+            markersize = Markersize, label = 'Data')
+        ax.plot(t_vector, PSO_eq(t_vector, fit['Q_e'], fit['K']),
+                '--', color = Color, label= 'non lin Fit')    
+        ax.set_title('PSO non lin fit ' + Title, fontsize=22)   #title
+        ax.set_xlabel(x_label, fontsize= Font_labelAx)                                    #xlabel
+        ax.set_ylabel(y_label, fontsize= Font_labelAx)                                    #ylabel
+        ax.tick_params(axis='both', labelsize= Font) #size of tick labels  
+        ax.grid(True)                                              #show grid
+        ax.legend(fontsize = Font)             #legend
     else:                                                        #Wong case
         print('Wrong fit type given. Accepted 1(Linear) and 0 (non linear)')
         fit = np.nan
         print('Returning nan!')
         
-    ########## 4) Return ###########
+    
+    
+    #           3) Return ###########
     # if Fit_type == 1:
     #     return fit, t__Q, Delta_t__Q
     # else: 
@@ -6315,7 +6341,7 @@ def PFO_fit(t, Q, delta_t=0, delta_Q =0, p_0 = None,
     
     
     ############# 3) Plot of the fit##########
-    t_vector = np.linspace(min(t),max(t),npo)         #for the fit plotting
+    t_vector = np.linspace(min(t),max(t),npo)  #for the fit plotting
     
     fig = plt.figure(figsize=(11,8))  #width, heigh 6.4*4.8 inches by default
     ax = fig.add_subplot(111)

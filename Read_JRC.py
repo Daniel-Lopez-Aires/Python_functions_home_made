@@ -1866,11 +1866,11 @@ def ICPMS_Isotope_selector(df_cps, Isotopes):
 #--------------------------------------------
 
 def ICPMS_KdQe_calc (df_dat, df_dat_std, df_VoM_disol, df_m_be, 
-                     df_VoM_disol_std = 0.0001, df_m_be_std = 0.0001, Nrepl = 2, 
-                     ret_Co__Ceq = False):
+    df_VoM_disol_std = 0.0001, df_m_be_std = 0.0001, Nrepl = 2, 
+    ret_Co__Ceq = False):
     '''
-    Function that will compute the distribution constant Kd and the adsorption 
-    quantity Q_e from the ppb data obtained with ICPMS. 
+    Function that will compute the distribution constant Kd and the 
+    adsorption quantity Q_e from the ppb data obtained with ICPMS. 
     
     Based on the blk corrector function.
     
@@ -2094,11 +2094,17 @@ def ICPMS_KdQe_calc_Ad (df_MS, df_MS_std, df_dat, df_dat_std, df_VoM_disol,
         df_m_be, df_VoM_disol_std = 0.001, df_m_be_std = 0.0001, 
         ret_Co__Ceq = False, Nrepl = 3):
     '''
-    Function that will compute the distribution constant Kd and the adsorption 
-    quantity Q_e from the ppb data obtained with ICPMS. Their std deviation will
-    also be computed, following the quadratic order propagation. Initial vs
-    final concentration will also be returned, if desired. 
+    Function that will compute the main adsorption variables:
+        . Removal rate
+        . Distribution coefficient Kd
+        . Sorbed quantity Qe
+    from the ppb data obtained with ICPMS. 
+    Their std deviation will also be computed, following the 
+    quadratic order propagation. Initial vs final concentration will
+    also be returned, if desired. 
     
+    The removal rate is:
+        RR = (C_0 - C_e) / C_0 * 100
     The sorbed quantity Q_e is:
         Q_e = (C_0 - C_e) * V/m
     
@@ -2111,13 +2117,12 @@ def ICPMS_KdQe_calc_Ad (df_MS, df_MS_std, df_dat, df_dat_std, df_VoM_disol,
         V = volume of the solution [L]
         Q_e = absorbed quantity in equil [g soluto / g bent]
         
-    In our case, that we measure C in ppb = ng soluto /g disol, we need to 
-    mutiply by g tot / m bent, to achieve the same units in Q_e!! Then our 
-    equations are:
+    In our case, that we measure C in ppb = ng soluto /g disol, we
+    need to mutiply by g tot / m bent, to achieve the same units
         Q_e = (C_0 - C_e) * m_tot /m
         K_d = Q_e / C_e
-    Note that in the case of no equilibrium (eg Kinetics exp), Q_e, Kd ==> 
-        Q_e(t), K(t). 
+    Note that in the case of no equilibrium (eg Kinetics exp), Q_e, 
+    Kd ==>     Q_e(t), K(t). 
         
     Improvement made thanks to Espe (3/2024):
     Note that after the solid liquid sepparation,

@@ -2963,14 +2963,17 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
                             Ba136_fis_ab = 1.72, Ba137_fis_ab = 15.17,
                             Ba138_fis_ab = 64.04):
     '''
-    This function will apply the corrections to compute, for a SNF leachate ICPMS:
-        .Natural and fission Ba 136, 138 determination (Ba136,138 stable!)
+    This function will apply the corrections to compute, for a SNF 
+    leachate ICPMS:
+        .Natural and fission Ba 136, 138 determination 
+            (Ba136,138 stable!)
         .Calc of Ba134,5,6,7 based on previous calcs
-        .Fission-produced Cs133,4,5,7 (no natural Cs, it was removed with the
-            ICPMS Blk corr)
-    The data should be Xe corrected, since Xe interfere with Ba and Cs. ORIGEN
-    calcs from the fuel are also need. Some rsd will be also printed throughout
-    the function to check what makes the uncertainty rises a lot!
+        .Fission-produced Cs133,4,5,7 (no natural Cs, it was removed 
+            with the ICPMS Blk corr)
+    The data should be Xe corrected, since Xe interfere with Ba and 
+    Cs. ORIGEN calcs from the fuel are also need. Some rsd will be
+    also printed throughout the function to check what makes the
+    uncertainty rises a lot!
     
     Useful info; natural elements:
         .Cs: nat Cs133 (radioactive Cs134, Cs137 fission produced)
@@ -2981,8 +2984,8 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
         .Ba: Ba134, 135, 136, 137, 138
         .Xe: Xe128, 129, 130, 131, 132, 134, 136
         
-    This function will OVERWRITE the Ba data (134,135,137), to remove the Cs
-    contribution!
+    This function will OVERWRITE the Ba data (134,135,137), to remove 
+    the Cs contribution!
     
     Note that for the std calcs, it was ASSUMED:
         i) NO std to natural abundances
@@ -2991,10 +2994,10 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
     *INPUTS
         .df_ppb: df with the ppb data. 
         .df_ppb_std: df with the ppb std data
-        .df_sens: df with the sensitivity (cps/ppb) of each nuclide(mass), as well
-        as with its std
-        .columns_blks: np.array([]) indicating the number of columns containing
-            blks. From excel, so column A = 1
+        .df_sens: df with the sensitivity (cps/ppb) of each 
+        nuclide(mass), as well as with its std
+        .columns_blks: np.array([]) indicating the number of columns
+            containing blks. From excel, so column A = 1
         . .._ab: fission abundances of those nuclei [%]
         
     *OUTPUTS
@@ -3006,11 +3009,11 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
         
         
      #------------ To Do: -------------------------------------------------
-                .optional to overwrite Ba isotopes??
-                .Link with abundance excel??
-                .Problem with uncertainties, from fis ratio on, std> variable,
-                since we do variable = 1- var 2, delta var = delta var 2, and 
-                there the problem arises!
+     .optional to overwrite Ba isotopes??
+     .Link with abundance excel??
+     .Problem with uncertainties, from fis ratio on, std> variable,
+     since we do variable = 1- var 2, delta var = delta var 2, and 
+     there the problem arises!
     '''
 
     ######## 0) 
@@ -3023,21 +3026,23 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
 
 
     ######### 1) Ratio Ba 138/Ba 136 calc
-    rat_Ba138136_nat = 71.698/7.854        #nat abundance ratio of Ba138/ba 136
+    rat_Ba138136_nat = 71.698/7.854        
+            #nat abundance ratio of Ba138/ba 136
     
     rat_Ba138136 = df_ppb.loc['Ba138(LR)'] / df_ppb.loc['Ba136(LR)']
-                                #measured ratio of Ba138/Ba136
+                    #measured ratio of Ba138/Ba136
     rat_Ba138136_std = rat_Ba138136 * np.sqrt(
         (df_ppb_std.loc['Ba138(LR)']/df_ppb.loc['Ba138(LR)'])**2 + 
-        (df_ppb_std.loc['Ba136(LR)']/df_ppb.loc['Ba136(LR)'])**2 ) #std of the 
-                #measured ratio
+        (df_ppb_std.loc['Ba136(LR)']/df_ppb.loc['Ba136(LR)'])**2 ) 
+                    #std of the measured ratio
                 
     print('------- %rsd of the Ba138/Ba136 ratio-----------')
     print((rat_Ba138136_std / rat_Ba138136 *100).round())
     print('-------------------------------------------')
     
     
-    rat_Ba138136_fis = Ba138_fis_ab / Ba136_fis_ab  #fission ratio (ORIGEN)
+    rat_Ba138136_fis = Ba138_fis_ab / Ba136_fis_ab  
+        #fission ratio (ORIGEN)
         #no std, assumed!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
         
     #Excel #Checked!
@@ -3054,29 +3059,33 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
     
     ########## 2) Calc of the fraction of natural/fission Ba:
     '''
-    With the ratios I can compute the ratio of natural and fission Ba. Beware, this
-    calc should only take place for radiaoct samples. For natural no, you set
-    all to nat Ba!
+    With the ratios I can compute the ratio of natural and fission 
+    Ba. Beware, this calc should only take place for radiaoct samples.
+    For natural no, you set all to nat Ba!
     
-    Note here, Stef set for natural samples, a ratio of 1, so all Ba is natural!
+    Note here, Stef set for natural samples, a ratio of 1, so all 
+    Ba is natural!
     '''
-    #With the ratios I copmute the fraction of natural and fission. Beware, this
+    #With the ratios I copmute the fraction of natural and fission. 
+    #Beware, this
     
     frac_Ba136_nat = (rat_Ba138136 - rat_Ba138136_fis)/(
-        rat_Ba138136_nat -rat_Ba138136_fis)     #fraction of nat Ba136
+        rat_Ba138136_nat -rat_Ba138136_fis)     
+                #fraction of nat Ba136
     frac_Ba136_nat_std = frac_Ba136_nat * rat_Ba138136_std/np.abs(rat_Ba138136 
-                                                            - rat_Ba138136_fis)
-                        #std
+                    - rat_Ba138136_fis)          #std
     '''
-    Okay, that is not 100% true, since for the blanks, all the Ba136 is natural Ba
-    (ASSUMPTION), there is no fission Ba. Hence, I will overwrite them to set
-    1 as fraction, and 0 to std!
+    Okay, that is not 100% true, since for the blanks, all the 
+    Ba136 is natural Ba (ASSUMPTION), there is no fission Ba. Hence,
+    I will overwrite them to set 1 as fraction, and 0 to std!
     '''
-    frac_Ba136_nat.iloc[columns_blks] = 1        #no fission, is a blank!
+    frac_Ba136_nat.iloc[columns_blks] = 1        
+                    #no fission, is a blank!
     frac_Ba136_nat_std.iloc[columns_blks] = 0            #std
     
     
-    frac_Ba136_fis = 1- frac_Ba136_nat      #Fission fraction = 1 - natural fraction
+    frac_Ba136_fis = 1- frac_Ba136_nat   
+            #Fission fraction = 1 - natural fraction
     frac_Ba136_fis_std = frac_Ba136_nat_std      #std
     
     print('--------- %rsd of fraction of Ba136 natural created:')
@@ -3085,30 +3094,36 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
     print( (frac_Ba136_fis_std / frac_Ba136_fis*100).round() )
     print('-----------------------------------------')
     '''
-    Note rsd blow up here, in the fission rsd, since variable close to 0, being
-    smaller than the uncertainty!
-    if A = 1-B, delta A = delta B, but if A<<<, delta B = Delta A > A, making this
-    results strange. At this point, I do not know what to do with this :/
+    Note rsd blow up here, in the fission rsd, since variable close 
+    to 0, being smaller than the uncertainty!
+    if A = 1-B, delta A = delta B, but if A<<<, delta B = Delta A
+    > A, making this results strange. At this point, I do not know
+    what to do with this :/
     !!!!!!!!!!!!!
     !!!!!!!!!!!
     '''
     
-    Ba136_nat = frac_Ba136_nat * df_ppb.loc['Ba136(LR)']    #nat Ba136!
+    Ba136_nat = frac_Ba136_nat * df_ppb.loc['Ba136(LR)']    
+                            #nat Ba136!
     Ba136_nat_std = Ba136_nat * np.sqrt( (frac_Ba136_nat_std/frac_Ba136_nat)**2 +
-            (df_ppb_std.loc['Ba136(LR)']/ df_ppb.loc['Ba136(LR)'])**2 ) #std
+          (df_ppb_std.loc['Ba136(LR)']/ df_ppb.loc['Ba136(LR)'])**2 ) 
+                #std
     
     Ba138_nat = Ba136_nat * rat_Ba138136_nat
-    Ba138_nat_std = Ba138_nat * Ba136_nat_std/Ba136_nat  #std (rat nat no std given)
+    Ba138_nat_std = Ba138_nat * Ba136_nat_std/Ba136_nat  
+                        #std (rat nat no std given)
     
-    Ba136_fis = frac_Ba136_fis * df_ppb.loc['Ba136(LR)']    #fiss Ba136
+    Ba136_fis = frac_Ba136_fis * df_ppb.loc['Ba136(LR)']  #fiss Ba136
     Ba136_fis_std = Ba136_fis * np.sqrt((frac_Ba136_fis_std/frac_Ba136_fis)**2 + 
-                     (df_ppb_std.loc['Ba136(LR)']/df_ppb.loc['Ba136(LR)'])**2 )
+        (df_ppb_std.loc['Ba136(LR)']/df_ppb.loc['Ba136(LR)'])**2 )
     
     Ba138_fis = Ba136_fis *rat_Ba138136_fis          #fiss Ba138
-    Ba138_fis_std = Ba138_fis * Ba136_fis_std/Ba136_fis #std (fis ratio no std!)
+    Ba138_fis_std = Ba138_fis * Ba136_fis_std/Ba136_fis 
+                        #std (fis ratio no std!)
     #Checked!
     
-    #Printing rsd of Ba136, Ba138 natural and fission generated (both stable isotopes)
+    #Printing rsd of Ba136, Ba138 natural and fission generated 
+    #(both stable isotopes)
     
     print('----%rsd of natural-produced Ba136------------')
     print( (Ba136_nat_std/Ba136_nat * 100).round() )
@@ -3154,14 +3169,18 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
     ########## 4) Fission Ba134, 137 #####################
     #ORIGEN dependant!
     
-    Ba134_fis = Ba134_fis_ab * ( Ba136_fis + Ba138_fis) / (Ba136_fis_ab + Ba138_fis_ab )
+    Ba134_fis = Ba134_fis_ab * ( Ba136_fis + Ba138_fis) / (
+        Ba136_fis_ab + Ba138_fis_ab )
                 #Ba134 fis
-    Ba134_fis_std = Ba134_fis * np.sqrt(Ba136_fis_std**2 + Ba138_fis_std**2)/ (
+    Ba134_fis_std = Ba134_fis * np.sqrt(
+        Ba136_fis_std**2 + Ba138_fis_std**2)/ (
         Ba136_fis + Ba138_fis)          #std
                 
-    Ba137_fis = Ba137_fis_ab * ( Ba136_fis + Ba138_fis) / (Ba136_fis_ab + Ba138_fis_ab )
+    Ba137_fis = Ba137_fis_ab * ( Ba136_fis + Ba138_fis) / (
+        Ba136_fis_ab + Ba138_fis_ab )
             #Ba 137 fis
-    Ba137_fis_std = Ba137_fis * np.sqrt(Ba136_fis_std**2 + Ba138_fis_std**2)/ (
+    Ba137_fis_std = Ba137_fis * np.sqrt(
+        Ba136_fis_std**2 + Ba138_fis_std**2)/ (
         Ba136_fis + Ba138_fis)          #std        
 
     #rsd printing
@@ -3173,8 +3192,8 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
     
     ############ 5) Cs (fission only, no natural) calc ########
     '''
-    #Note no natural Cs since it was removed with the ICPMS Blk substraction,
-    #so what remains is only radioactive!
+    Note no natural Cs since it was removed with the ICPMS Blk 
+    substraction, so what remains is only radioactive!
     
     This is evident:
     Cs 134 fiss = total 134 (measured) - Ba134 nat - Ba134 fis
@@ -3183,14 +3202,15 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
 
     #
     Cs134_fis = df_ppb.loc['Ba134(LR)'] - Ba134_fis - Ba134_nat
-    Cs134_fis_std = np.sqrt(df_ppb_std.loc['Ba134(LR)']**2 + Ba134_fis_std**2 
-                            + Ba134_nat_std**2 )
+    Cs134_fis_std = np.sqrt(df_ppb_std.loc['Ba134(LR)']**2 + 
+            Ba134_fis_std**2 + Ba134_nat_std**2 )
     Cs137_fis = df_ppb.loc['Ba137(LR)'] - Ba137_fis - Ba137_nat
-    Cs137_fis_std = np.sqrt(df_ppb_std.loc['Ba137(LR)']**2 + Ba137_fis_std**2 
-                            + Ba137_nat_std**2 )
+    Cs137_fis_std = np.sqrt(df_ppb_std.loc['Ba137(LR)']**2 + 
+            Ba137_fis_std**2 + Ba137_nat_std**2 )
     #
     Cs135_fis = df_ppb.loc['Ba135(LR)'] - Ba135_nat
-    Cs135_fis_std = np.sqrt(df_ppb_std.loc['Ba135(LR)']**2 + Ba135_nat_std**2)
+    Cs135_fis_std = np.sqrt(df_ppb_std.loc['Ba135(LR)']**2 + 
+                    Ba135_nat_std**2)
                 #no Ba 135 fis created!!
     #checked!
     
@@ -3204,10 +3224,10 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
     
     
     '''
-    Their abundances will also be computed, since they are really useful to 
-    understand the data. We would expect similar Cs133 as Cs137 production, or
-    slightly higher Cs137. Huge discrepancies would indicate that the data is not
-    trustworthy
+    Their abundances will also be computed, since they are really 
+    useful to understand the data. We would expect similar Cs133 as
+    Cs137 production, or slightly higher Cs137. Huge discrepancies
+    would indicate that the data is not trustworthy
     
     Ab Cs 133 = Cs 133 / (Cs133 + 134+ 135+ 137) * 100
     '''
@@ -3216,31 +3236,41 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
         Cs134_fis + Cs135_fis + Cs137_fis)
     Cs133_ab_std = Cs133_ab * np.sqrt( 
         (df_ppb_std.loc['Cs133(LR)']/df_ppb.loc['Cs133(LR)'])**2 + 
-        (df_ppb_std.loc['Cs133(LR)']**2 + Cs134_fis_std**2 + Cs135_fis_std**2 + Cs137_fis_std**2 ) 
-        / (df_ppb.loc['Cs133(LR)'] +  Cs134_fis + Cs135_fis + Cs137_fis)**2  )
+        (df_ppb_std.loc['Cs133(LR)']**2 + Cs134_fis_std**2 + 
+         Cs135_fis_std**2 + Cs137_fis_std**2 ) 
+        / (df_ppb.loc['Cs133(LR)'] +  Cs134_fis + Cs135_fis + 
+           Cs137_fis)**2  )
     Cs134_ab = Cs134_fis * 100 / (df_ppb.loc['Cs133(LR)'] + 
         Cs134_fis + Cs135_fis + Cs137_fis)
     Cs134_ab_std = Cs134_ab * np.sqrt( 
         (Cs134_fis_std/Cs134_fis )**2 + 
-        (df_ppb_std.loc['Cs133(LR)']**2 + Cs134_fis_std**2 + Cs135_fis_std**2 + Cs137_fis_std**2 ) 
-        / (df_ppb.loc['Cs133(LR)'] +  Cs134_fis + Cs135_fis + Cs137_fis)**2  )
+        (df_ppb_std.loc['Cs133(LR)']**2 + Cs134_fis_std**2 + 
+         Cs135_fis_std**2 + Cs137_fis_std**2 ) 
+        / (df_ppb.loc['Cs133(LR)'] +  Cs134_fis + Cs135_fis + 
+           Cs137_fis)**2  )
     Cs135_ab = Cs135_fis * 100 / (df_ppb.loc['Cs133(LR)'] + 
         Cs134_fis + Cs135_fis + Cs137_fis)
     Cs135_ab_std = Cs135_ab * np.sqrt( 
         (Cs135_fis_std/Cs135_fis )**2 + 
-        (df_ppb_std.loc['Cs133(LR)']**2 + Cs134_fis_std**2 + Cs135_fis_std**2 + Cs137_fis_std**2 ) 
-        / (df_ppb.loc['Cs133(LR)'] +  Cs134_fis + Cs135_fis + Cs137_fis)**2  )
+        (df_ppb_std.loc['Cs133(LR)']**2 + Cs134_fis_std**2 + 
+         Cs135_fis_std**2 + Cs137_fis_std**2 ) 
+        / (df_ppb.loc['Cs133(LR)'] +  Cs134_fis + Cs135_fis + 
+           Cs137_fis)**2  )
     Cs137_ab = Cs137_fis * 100 / (df_ppb.loc['Cs133(LR)'] + 
         Cs134_fis + Cs135_fis + Cs137_fis)
     Cs137_ab_std = Cs137_ab * np.sqrt( 
         (Cs137_fis_std/Cs137_fis )**2 + 
-        (df_ppb_std.loc['Cs133(LR)']**2 + Cs134_fis_std**2 + Cs135_fis_std**2 + Cs137_fis_std**2 ) 
-        / (df_ppb.loc['Cs133(LR)'] +  Cs134_fis + Cs135_fis + Cs137_fis)**2  )    
+        (df_ppb_std.loc['Cs133(LR)']**2 + Cs134_fis_std**2 + 
+         Cs135_fis_std**2 + Cs137_fis_std**2 ) 
+        / (df_ppb.loc['Cs133(LR)'] +  Cs134_fis + Cs135_fis + 
+           Cs137_fis)**2  )    
     df_Cs_ab = pd.DataFrame([Cs133_ab, Cs134_ab, Cs135_ab, Cs137_ab], 
-                index = ['Cs133', 'Cs134', 'Cs135', 'Cs137']) #abundances [%]
+                index = ['Cs133', 'Cs134', 'Cs135', 'Cs137']) 
+                    #abundances [%]
     
-    df_Cs_ab_std =  pd.DataFrame([Cs133_ab_std, Cs134_ab_std, Cs135_ab_std, Cs137_ab_std], 
-                index = ['Cs133', 'Cs134', 'Cs135', 'Cs137']) #abundances [%]
+    df_Cs_ab_std = pd.DataFrame([Cs133_ab_std, Cs134_ab_std, 
+                Cs135_ab_std, Cs137_ab_std], 
+    index = ['Cs133', 'Cs134', 'Cs135', 'Cs137']) #abundances [%]
     print('-------------------------------------------------------')
     print('Fission Cs abundances [%]:')
     print((df_Cs_ab).round(1) )
@@ -3251,14 +3281,15 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
     
     ############# 6) Sens correction for Cs
     '''
-    Note that the ppb of Cs were computed using the Ba sensitivity, so to correct
-    for that, I can simply revert that, and multiply for the Cs133 sens:
+    Note that the ppb of Cs were computed using the Ba sensitivity, 
+    so to correct for that, I can simply revert that, and multiply
+    for the Cs133 sens:
         sens new = sens Ba 13X / sens Cs 133
         
         X = 4,5,7
         
-    Fpor the std there I needed to use np.abs (what is right btw), sicne some values
-    were negative!
+    Fpor the std there I needed to use np.abs (what is right btw), 
+    sicne some values were negative!
         
     '''
     Cs134_fis_co = Cs134_fis * df_sens.loc[
@@ -3287,13 +3318,15 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
           #excel checked!
 
     '''
-    Another useful check is to compare the total Cs obtained with the one predicted
-    from the abundancies obtained from ORIGEN. They should not disagree too much
-    .Huge discrepancies would indicate untrustowrthy data (measurement data)
+    Another useful check is to compare the total Cs obtained with 
+    the one predicted from the abundancies obtained from ORIGEN. 
+    They should not disagree too much.Huge discrepancies would
+    indicate untrustowrthy data (measurement data)
     '''
     Cs_tot = df_ppb.loc['Cs133(LR)'] + Cs134_fis_co + Cs135_fis_co + Cs137_fis_co
-    Cs_tot_std = np.sqrt(df_ppb_std.loc['Cs133(LR)']**2 + Cs134_fis_co_std**2 +
-                         Cs135_fis_co_std**2 + Cs137_fis_co_std**2) #std
+    Cs_tot_std = np.sqrt(df_ppb_std.loc['Cs133(LR)']**2 + 
+        Cs134_fis_co_std**2 +
+        Cs135_fis_co_std**2 + Cs137_fis_co_std**2) #std
     
     #Origen using Cs133
     Cs_tot_OR133 = df_ppb.loc['Cs133(LR)'] / Cs133_fis_ab * 100 #Cs expected from ORIGEN
@@ -3330,14 +3363,15 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
     
     ############## 7) Output ##################
     '''
-    Okay, I will return the df_ppb, but I will add it the info. Whihc info? I need
-    to know:
+    Okay, I will return the df_ppb, but I will add it the info. 
+    Whihc info? I need to know:
         Cs: Cs134, Cs135, Cs137
         Ba: Since the measured Ba134,135,137 are overstimated because of Cs intereferencs,
         that woudl also be nice to have! I will overwrite it!
     
-    Note I all (LR) to all the names, which will be useful for plotting, since
-    I plot and save name removing 4 last digits [:-4], which removed (LR)
+    Note I all (LR) to all the names, which will be useful for 
+    plotting, since I plot and save name removing 4 last digits [:-4]
+    , which removed (LR)
     
     The %rsd will also be computed and stored!
     '''
@@ -3357,9 +3391,11 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
     #df_ppb.loc['Cs_tot_ORIGEN137(LR)'] = Cs_tot_OR137
     
     #### ppb_std
-    df_ppb_std.loc['Ba134(LR)'] = np.sqrt(Ba134_nat_std**2 + Ba134_fis_std**2)
+    df_ppb_std.loc['Ba134(LR)'] = np.sqrt(Ba134_nat_std**2 + 
+                            Ba134_fis_std**2)
     df_ppb_std.loc['Ba135(LR)'] = Ba135_nat_std
-    df_ppb_std.loc['Ba137(LR)'] = np.sqrt(Ba137_nat_std**2 +Ba137_fis_std**2)
+    df_ppb_std.loc['Ba137(LR)'] = np.sqrt(Ba137_nat_std**2 +
+                    Ba137_fis_std**2)
 
     df_ppb_std.loc['Cs134(LR)'] = Cs134_fis_co_std
     df_ppb_std.loc['Cs135(LR)'] = Cs135_fis_co_std
@@ -3375,7 +3411,8 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
     df_rsd = df_ppb_std/df_ppb * 100
     
     ###### Returning #########
-    #A dictionary with the 3 df will be returned, to keep it more gathered
+    #A dictionary with the 3 df will be returned, to keep it more
+    #gathered
     output = {'dat': df_ppb, 'std': df_ppb_std, '%rsd': df_rsd,
               'Cs_Ab%': df_Cs_ab, 'Cs_Ab%_std': df_Cs_ab_std}
     return output
@@ -3383,29 +3420,35 @@ def ICPMS_Cs_correction(df_ppb, df_ppb_std, df_sens,
 
 
 #----------------------------------------------------------------
-#%% ######## 1.19 Pu correction 
-#--------------------------------------------   
+#%%                 1.19 Pu correction 
+#----------------------------------------------------------------  
 
 def ICPMS_Pu_correction(df_ppb, df_ppb_std, 
-                            Pu241_fis_ab = 6.18, Pu242_fis_ab = 12.09,
-                            Pu239_fis_ab = 49.24, Pu240_fis_ab = 28.37,
-                            Am241_fis_ab = 74.94, Am243_fis_ab = 25.01):
+        Pu241_fis_ab = 6.18, Pu242_fis_ab = 12.09,
+        Pu239_fis_ab = 49.24, Pu240_fis_ab = 28.37,
+        Am241_fis_ab = 74.94, Am243_fis_ab = 25.01):
     '''
-    This function will do the Pu correction to ICPMS data. Note that the fission
-    Pu, U and Am are:
+    This function will do the Pu correction to ICPMS data. Note 
+    that the fission Pu, U and Am are:
         Pu 238, 239, 241, 242, 244
         U 234, 235, 236, 238
         Am 241, 243
         Cm 243, 244, 245, 246, 247
-    Many posible interferences there, but to decide we need to look at the inventory
-    (ORIGEN data):
-        .241 Am, Pu. Inventory comparable, Am>Pu, so we will determine the amount of
-        Pu241 based on the other Pu isotopes, the ratio, since the icpms seemed to
+    Many posible interferences there, but to decide we need to look 
+    at the inventory (ORIGEN data):
+        .241 Am, Pu. Inventory comparable, Am > Pu, so we will 
+        determine the amount of Pu241 based on the other Pu 
+        isotopes, the ratio, since the icpms seemed to
         preserve the fissionr ati (as expected)
-        .238 = U, Pu. Since U = 10**3 Pu, for the moment we will not do this!!!
+        .238 = U, Pu. Since U = 10**3 Pu, for the moment we will
+        not do this!!!
         .242 = Pu, Am. Pu = Am * 10**4, so will not be done.
-        .243 = Am, Cm. Since Am = Cm *10**3, we dont do this also,s of ar...
+        .243 = Am, Cm. Since Am = Cm *10**3, we dont do this also
+        ,so far...
         
+    Hence, this will do the Am241-Pu241 separation. The returned data
+    will contain both isotopes separately.
+    
     Note that for the std calcs, it was ASSUMED:
         i) NO std to ORIGEN calcs (fission abundances, etc)
         
@@ -3416,13 +3459,13 @@ def ICPMS_Pu_correction(df_ppb, df_ppb_std,
         
     *OUTPUTS
         .dicitonary containing 3 df:
-            .df_ppb: including Ba, Cs 
-            .df_ppb_std: including the rstd
-            .df with the Cs abundances [%]
+            .df_ppb: including Am241 and Pu241 row
+            .df_ppb_std: including the std
+            .df_%rsd: df with the %rsd
         
         
         
-     #------------ To Do: -------------------------------------------------
+     #------------ To Do: --------------------------------------------
                 .Apply to MR also?
     '''
 
@@ -3430,7 +3473,7 @@ def ICPMS_Pu_correction(df_ppb, df_ppb_std,
      
         #to adapt the counting system, python starts at0, not 1!
     print('\n------------------------------------------------')
-    print('------------ Start fo the Pu/Am calibration function ------------')
+    print('------- Start fo the Pu/Am calibration function ------------')
     print('Did you calibrate properly Ba masses? is mandatory!!!')
     print('-------------------------------------------------\n')
 
@@ -3441,12 +3484,14 @@ def ICPMS_Pu_correction(df_ppb, df_ppb_std,
     
     #----------- 1.1) Ratio Pu ---------
     
-    rat_Pu239_240_teo = Pu239_fis_ab/Pu240_fis_ab       #theoretical ratio Pu239/240
+    rat_Pu239_240_teo = Pu239_fis_ab/Pu240_fis_ab  
+                    #theoretical ratio Pu239/240
     
-    rat_Pu239_240 = df_ppb.loc['Pu239(LR)'] / df_ppb.loc['Pu240(LR)'] #measured ratio
+    rat_Pu239_240 = df_ppb.loc['Pu239(LR)'] / df_ppb.loc['Pu240(LR)'] 
+                    #measured ratio
     rat_Pu239_240_std =  rat_Pu239_240 * np.sqrt( 
         (df_ppb_std.loc['Pu239(LR)']/df_ppb.loc['Pu239(LR)'])**2 + 
-        (df_ppb_std.loc['Pu240(LR)']/df_ppb.loc['Pu240(LR)'])**2)   #std
+        (df_ppb_std.loc['Pu240(LR)']/df_ppb.loc['Pu240(LR)'])**2) #std
     
     
     print('Theoretical ratio Pu239/240: ' + str(np.round(rat_Pu239_240_teo,2)) )
@@ -3456,40 +3501,48 @@ def ICPMS_Pu_correction(df_ppb, df_ppb_std,
     
     #--------------- Pu241 expected
     '''
-    We can compute basde on the abundances. WE can use both isotopes actually:
-        Pu239 + 240/ab 239+240 = Pu 241/ab 241 ==> Pu241 = ab Pu241 * ()
+    We can compute basde on the abundances. WE can use both 
+    isotopes actually:
+      Pu239 + 240/ab 239+240 = Pu 241/ab 241 ==> 
+      Pu241 = ab Pu241 * ()
     '''
-    Pu241 = Pu241_fis_ab * (df_ppb.loc['Pu239(LR)'] + df_ppb.loc['Pu240(LR)'] ) / (
-                                Pu239_fis_ab+Pu240_fis_ab)      #Pu241 expected
-    Pu241_std= Pu241* np.sqrt(df_ppb_std.loc['Pu239(LR)']**2+df_ppb_std.loc['Pu240(LR)']**2
-        ) / (df_ppb.loc['Pu239(LR)'] + df_ppb.loc['Pu240(LR)'] )        #std of Pu241
+    Pu241 = Pu241_fis_ab * (
+        df_ppb.loc['Pu239(LR)'] + df_ppb.loc['Pu240(LR)'] 
+        ) / (Pu239_fis_ab+Pu240_fis_ab)      #Pu241 expected
+    Pu241_std= Pu241* np.sqrt(
+        df_ppb_std.loc['Pu239(LR)']**2+df_ppb_std.loc['Pu240(LR)']**2
+        ) / (df_ppb.loc['Pu239(LR)'] + df_ppb.loc['Pu240(LR)'] )    
+                        #std of Pu241
     Pu241_rsd = Pu241_std/Pu241 *100        #%rsd
     
     
     #-------------- Am241 real
-    #Since Am241 is the dominant isotope in 241, will be computed as total - Pu computed
+    #Since Am241 is the dominant isotope in 241, will be computed as
+    #total - Pu computed
     Am241 = df_ppb.loc['Am241(LR)']- Pu241
     Am241_std = np.sqrt(df_ppb_std.loc['Am241(LR)']**2 + Pu241_std**2)         #std
-    Am241_rsd = Am241_std / Am241 * 100                 #%rsd
-            #This blow up, from 20% to 50%, when Am241 \simeq Pu241!!
+    Am241_rsd = Am241_std / Am241 * 100              #%rsd
+        #This blow up, from 20% to 50%, when Am241 \simeq Pu241!!
     
     # ------------- Sens correction ----------------
-    'This is not needed since all sensitivities for actinides computed based on U238!'
+    'This is not needed since all sensitivities for actinides computed'
+    ' based on U238!'
     
     
     
     # ------------- Cross-check ---------------------------
     '''
-    To validate the correction, we could check Am fission abundances. Are the data 
-    improved now after the Pu241 removal?
+    To validate the correction, we could check Am fission abundances. 
+    Are the data improved now after the Pu241 removal?
     '''
     
-    rat_Am241_243_teo = Am241_fis_ab / Am243_fis_ab         #teoretical ratio
+    rat_Am241_243_teo = Am241_fis_ab / Am243_fis_ab   
+                        #teoretical ratio
     
-    rat_Am241_243 =  Am241 / df_ppb.loc['Am243(LR)']        #new ratio
+    rat_Am241_243 =  Am241 / df_ppb.loc['Am243(LR)']    #new ratio
     
     rat_Am241_243_old = df_ppb.loc['Am241(LR)'] / df_ppb.loc['Am243(LR)']  
-                                            #old ratio (with Pu241 in)
+                    #old ratio (with Pu241 in)
     
     
     print('Theoretical Am241/243 ratio: ' + str( np.round(rat_Am241_243_teo,2)) )
@@ -3534,125 +3587,136 @@ def ICPMS_Pu_correction(df_ppb, df_ppb_std,
     df_ppb1_2.loc['Pu241(LR)'] = Pu241      #adding the new data
 
     #merging them again
-    df_ppb_new = pd.concat([df_ppb1_2, df_ppb2_2])      #merging them again!
+    df_ppb_new = pd.concat([df_ppb1_2, df_ppb2_2])  #merging them again!
     
     #ANd similarly for the std:
-    df_ppb_std_1_2 = df_ppb_std.iloc[:Pu240_row+1,:]        #1st half
+    df_ppb_std_1_2 = df_ppb_std.iloc[:Pu240_row+1,:]       #1st half
         
-    df_ppb_std_2_2 = df_ppb_std.iloc[Pu240_row+1:,:]        #2nd half
+    df_ppb_std_2_2 = df_ppb_std.iloc[Pu240_row+1:,:]       #2nd half
             #1st element there is Zr90
 
-    df_ppb_std_1_2.loc['Pu241(LR)'] = Pu241_std      #adding the new data
+    df_ppb_std_1_2.loc['Pu241(LR)'] = Pu241_std  #adding the new data
 
     #merging them again
     df_ppb_std_new = pd.concat([df_ppb_std_1_2, df_ppb_std_2_2])        
     
   
-    #Now I will redefine the Am241 with the new data (should be done after slicing, if
-    #not for a rason I do not understand this does not work, old Am printed xD)
+    #Now I will redefine the Am241 with the new data (should be done
+    #after slicing, if not for a rason I do not understand this 
+    #does not work, old Am printed xD)
         
-    df_ppb_new.loc['Am241(LR)'] = Am241                 #ppb
-    df_ppb_std_new.loc['Am241(LR)'] = Am241_std             #std
+    df_ppb_new.loc['Am241(LR)'] = Am241             #ppb
+    df_ppb_std_new.loc['Am241(LR)'] = Am241_std        #std
         
     #rsd
     df_rsd_new = df_ppb_std_new/df_ppb_new * 100
     
     ###### Returning #########
-    #A dictionary with the 3 df will be returned, to keep it more gathered
-    output = {'dat': df_ppb_new, 'std': df_ppb_std_new, '%rsd': df_rsd_new}
+    #A dictionary with the 3 df will be returned, to keep it more 
+    #gathered
+    output = {'dat': df_ppb_new, 'std': df_ppb_std_new, 
+              '%rsd': df_rsd_new}
     return output
 
 
 
 
 #-----------------------------------------------------------
-#%%                 1.20) ICPMS SNF leach corrections (Cs, Pu so far)
+#%%        1.20) ICPMS SNF leach corrections (Cs, Pu so far)
 #------------------------------------------------------
 
 def ICPMS_SNF_Leach_correction(df_ppb, df_ppb_std, df_sens, 
-            Correction_to_do = 'All',
-        Pu241_fis_ab = 6.18, Pu242_fis_ab = 12.09, Pu239_fis_ab = 49.24, 
-        Pu240_fis_ab = 28.37, Am241_fis_ab = 74.94, Am243_fis_ab = 25.01,
-                columns_blks = np.array([1,2,3]),
-        Cs133_fis_ab = 47.35, Ba134_fis_ab = 12.51,
-        Ba136_fis_ab = 1.37, Ba137_fis_ab = 24.25, Ba138_fis_ab = 61.82 ):
-    
-    
+    Correction_to_do = 'All',
+    Pu241_fis_ab = 6.18, Pu242_fis_ab = 12.09, Pu239_fis_ab = 49.24, 
+    Pu240_fis_ab = 28.37, Am241_fis_ab = 74.94, Am243_fis_ab = 25.01,
+    columns_blks = np.array([1,2,3]),
+    Cs133_fis_ab = 47.35, Ba134_fis_ab = 12.51,
+    Ba136_fis_ab = 1.37, Ba137_fis_ab = 24.25, Ba138_fis_ab = 61.82 ):
     
     '''
-    Function that will apply the correction to ICPMS measurements of SNF leachates.
-    These corrections are:
+    Function that will apply the correction to ICPMS measurements of 
+    SNF leachates. These corrections are:
             .Cs correction
             .Pu(241) correction
-            .
             
-    Hence, I need as input the inputs needed for both functions. I will do one or
-    the other or both, user will tell that.
+    Hence, I need as input the inputs needed for both functions. I
+    will do one or the other or both, user will tell that.
     
+    As a reminder:
+        .Cs case. There is Ba interefernces. You correct first
+        in excel Ba-Xe interferences in order to determine the Ba
+        .Pu case. 
+   Both correction have their dedeicated functions. Those function are
+   called in this main function.
     
     *Inputs:
         .df_ppb: df with the ppb data, from ICPMS. Standard format
         .df_ppb_std: df with teh ppb std
         .df_sens: df with the sens [cps/ppb] from the ICPMS
-        .---:fis_ab: fission abundances [KORIGEN]. Default values: for my fuel, 
-                                        PWR, UO2, 63BU
-        .columns_blks: np.array([]) indicating the number of columns containing
-            blks. From excel, so column A = 1
-        Correction_to_do: string indincating corrections to do. Default: 'All'
+        .---:fis_ab: fission abundances [KORIGEN]. Default values: 
+            for my fuel, 
+                 PWR, UO2, 63BU
+        .columns_blks: np.array([]) indicating the number of columns 
+            containing blks. From excel, so column A = 1
+        .Correction_to_do: string indincating corrections to do. 
+            Default: 'All'
             
     *Outputs:
-        .Dictionary with a dictionary with the 3 df after the corrections:
+        .Dictionary with a dictionary with the 3 df after the 
+            corrections:
             -ppb
             -ppb_std
             -ppb_rsd
         and info on the correction appplied
     '''
     
-    #I will tell which corrections to do. I will do Pu, and voluntarily, also Cs:
+    #I will tell which corrections to do. I will do Pu, and 
+    #voluntarily, also Cs:
         
         
     #-------------------1) Pu correction -------------------
     #Start from the easier, Pu correction
     
-    if Correction_to_do == 'Pu':                  #do Pu correction
+    if Correction_to_do == 'Pu':        #do Pu correction
         print('Doing Pu correction.. ')
         Dict_corr = ICPMS_Pu_correction(df_ppb, df_ppb_std, 
-                               Pu241_fis_ab, Pu242_fis_ab,
-                               Pu239_fis_ab, Pu240_fis_ab,
-                               Am241_fis_ab, Am243_fis_ab)          #Pu correction
+                Pu241_fis_ab, Pu242_fis_ab,
+                Pu239_fis_ab, Pu240_fis_ab,
+                Am241_fis_ab, Am243_fis_ab) #Pu correction
     
         Info = 'Pu correction'
         
     # ---------------- 2) Cs correction ------------------
     
-    elif Correction_to_do == 'Cs':              #do Pu correction
+    elif Correction_to_do == 'Cs':     #do Cs correction
         print('Doing Cs correction.. ')
         print('Remember that this correction requires some pre-work in excel,' +
-              'doing Xe correction, to determine Ba, needed for Cs stimation!')
+        'doing Xe correction, to determine Ba, needed for Cs stimation!')
         Dict_corr = ICPMS_Cs_correction(df_ppb, df_ppb_std, 
-                            df_sens, columns_blks,
-                                Cs133_fis_ab, Ba134_fis_ab,
-                                Ba136_fis_ab, Ba137_fis_ab,
-                                Ba138_fis_ab)                   #Cs correction
+                    df_sens, columns_blks,
+                    Cs133_fis_ab, Ba134_fis_ab,
+                    Ba136_fis_ab, Ba137_fis_ab,
+                    Ba138_fis_ab)     #Cs correction
         Info = 'Cs correction'
         
         # -------- 3) Cs + pu correction 
-    elif Correction_to_do == 'All':         # do all ==> Cs and Pu
+    elif Correction_to_do == 'All':     # do all ==> Cs and Pu
     
-        print('Doing Ou and Cs correction (in that order).. ')
+        print('Doing Pu and Cs correction (in that order).. ')
         Dict_Pu_corr = ICPMS_Pu_correction(df_ppb, df_ppb_std, 
-                               Pu241_fis_ab, Pu242_fis_ab,
-                               Pu239_fis_ab, Pu240_fis_ab,
-                               Am241_fis_ab, Am243_fis_ab)  #Pu corr
+                Pu241_fis_ab, Pu242_fis_ab,
+                Pu239_fis_ab, Pu240_fis_ab,
+                Am241_fis_ab, Am243_fis_ab)  #Pu corr
         
-        Dict_corr = ICPMS_Cs_correction(Dict_Pu_corr['dat'], Dict_Pu_corr['std'], 
-                                df_sens, columns_blks,
-                                    Cs133_fis_ab, Ba134_fis_ab,
-                                    Ba136_fis_ab, Ba137_fis_ab,
-                                    Ba138_fis_ab)   #Cs corr after Pu corr
+        Dict_corr = ICPMS_Cs_correction(Dict_Pu_corr['dat'], 
+                Dict_Pu_corr['std'], 
+                    df_sens, columns_blks,
+                    Cs133_fis_ab, Ba134_fis_ab,
+                    Ba136_fis_ab, Ba137_fis_ab,
+                    Ba138_fis_ab)   #Cs corr after Pu corr
         Info = 'Pu + Cs correction'
         
-    else:                                           #Wrong case
+    else:                      #Wrong case
         print("Wrong Correction type given. Only accepted: 'All', 'Cs', 'Pu' ")
         print('Returning NaN')
         Dict_corr = np.Nan
@@ -3660,7 +3724,8 @@ def ICPMS_SNF_Leach_correction(df_ppb, df_ppb_std, df_sens,
         
         
     # -------------- 4) Return ----------------
-    #I will return a dictionray giving info on correciton done + the result
+    #I will return a dictionray giving info on correciton done + 
+    #the result
     
     output = {'Data': Dict_corr, 'Info': Info}
     return output
@@ -3672,14 +3737,14 @@ def ICPMS_SNF_Leach_correction(df_ppb, df_ppb_std, df_sens,
 #%%                  1.21 Sr correction 
 #--------------------------------------------    
 def ICPMS_Sr_correction(df_cps, df_cps_rsd, Sr88_fis_ab = 50.94,
-                        Sr90_fis_ab = 48.94, Excel_name = 'Sr_correction.xlsx', 
-                        Sa_start_column = 19, N_sa = 6):
+        Sr90_fis_ab = 48.94, Excel_name = 'Sr_correction.xlsx', 
+        Sa_start_column = 19, N_sa = 6):
     '''
-    Function that will take ICPMS cps datasheet (in df format) and will apply
-    the Sr corrections needed to determine fission-produced Sr88, 90 in a SNF
-    leachate measurement. It is important
-    to use data before Blk corrected because you need to correct from Kr (noble gas),
-    which exist because of Ar (plasma gas).
+    Function that will take ICPMS cps datasheet (in df format) and 
+    will apply the Sr corrections needed to determine fission-produced
+    Sr88, 90 in a SNF leachate measurement. It is important
+    to use data before Blk corrected because you need to correct
+    from Kr (noble gas), which exist because of Ar (plasma gas).
     
     The correction consist on:
         1) Compute Kr84, Kr86
@@ -3689,28 +3754,33 @@ def ICPMS_Sr_correction(df_cps, df_cps_rsd, Sr88_fis_ab = 50.94,
         5) For Sr90, we need to stimate Zr90 based on Zr91
         6) Compute fiss Sr90 with that
               
-    Note I am not considering using Rb85,87 (for Sr87, to etimate Sr88 based onRb87),
-    since there is also fiss Rb87, so the stimation might not be accurate. Zr91 I
-    can say it is nat only, and not fiss because Stef told me that fission Zr it is not
+    Note I am not considering using Rb85,87 (for Sr87, to etimate 
+    Sr88 based onRb87), since there is also fiss Rb87, so the
+    stimation might not be accurate. Zr91 I can say it is nat only,
+    and not fiss because Stef told me that fission Zr it is not
     leached, you only see it when you dissolve the fuel.
     
-    I will perform this correction only on LR, but could also be done for the MR
-    case also. Could be an option, if you want to see if both data confirm each other.
+    I will perform this correction only on LR, but could also be 
+    done for the MR case also. Could be an option, if you want to
+    see if both data confirm each other.
               
-    I want to generate an excel as a output, since that I will put into the
-    oringinal excel, since this will be used as initial to_read for the IS and Blk
-    corrections!
+    I want to generate an excel as a output, since that I will put
+    into the oringinal excel, since this will be used as initial
+    to_read for the IS and Blk corrections!
     
     General notes: 
-        -icpms data for Zr(90) will not be overwritted, keeping initial values, which
-    contain as well Sr90. I will not modify it because I am not ineterested in Zr!
-        -Fission Sr90 values < 0 replaced by 0, not to have problems when doing the
-        Blk correction (ICPMS data processing)
-        - Beware, if you run it twice, to a data cps with the added Sr, you will get
-        the Sr90 data duplicate!
+        -icpms data for Zr(90) will not be overwritted, keeping 
+        initial values, which
+    contain as well Sr90. I will not modify it because I am not 
+    ineterested in Zr!
+        -Fission Sr90 values < 0 replaced by 0, not to have
+        problems when doing the Blk correction (ICPMS data processing)
+        - Beware, if you run it twice, to a data cps with the 
+        added Sr, you will get the Sr90 data duplicate!
     
-    Printing the values for only the samples. For this it is assumed that all the samples
-    are together in the measuring sequence, without any std/blk in between!
+    Printing the values for only the samples. For this it is 
+    assumed that all the samples are together in the measuring
+    sequence, without any std/blk in between!
               
     *Inputs:
         .df_cps
@@ -3718,14 +3788,15 @@ def ICPMS_Sr_correction(df_cps, df_cps_rsd, Sr88_fis_ab = 50.94,
         .Sr88/90_fis_ab: fission abundances [%]. 
         .Excel_name: string with the name of the excel to generate
         .N_sa: number of samples. Default: 6
-        .sa-Start_columns: number indicating the column number in excel where 
-        samples starts. Default: 19. THis and the rpevious variable are used only
-            for printing, to check the calcs!
+        .sa-Start_columns: number indicating the column number in
+        excel where samples starts. Default: 19. THis and the
+        rpevious variable are used only for printing, to check
+        the calcs!
         .
         
     *Outputs:
-        .Excel containing cps and cps_std with new columns, Sr90. Maybe also
-        with Sr88 fission? Or maybe not, I do not know. 
+        .Excel containing cps and cps_std with new columns, Sr90.
+        Maybe also with Sr88 fission? Or maybe not, I do not know. 
         .Dictionary with: cps, cps_std, %rsd
     
     Function checked with excel ;)
@@ -3749,17 +3820,23 @@ def ICPMS_Sr_correction(df_cps, df_cps_rsd, Sr88_fis_ab = 50.94,
     
     #----------------- 1) Cacls ----------------------------
     
-    # 1) Compute Kr 84, Kr 86, using at% abundances and interfernce free Kr83
-    #and copmute Zr90 based on Zr91, interference-free: 
-    #Note Zr91 is fission produced, but it is not leached, to emasure it you
-    #need to dissolve the fuel! Epxlian this better, also for phd!
-                            #nuclei/abundance = cte
-    
-    Kr84 = df_cps.loc['Kr83(LR)'] * 56.987/11.5             #11.5 at% abundance Kr83
+    '''
+    1) Compute Kr 84, Kr 86, using at% abundances and interfernce 
+    free Kr83
+    and copmute Zr90 based on Zr91, interference-free: 
+    Note Zr91 is fission produced, but it is not leached, to 
+    emasure it you need to dissolve the fuel! Epxlian this better,
+    also for phd!
+               #nuclei/abundance = cte
+    '''
+    Kr84 = df_cps.loc['Kr83(LR)'] * 56.987/11.5   
+                #11.5 at% abundance Kr83
     Kr84_std = Kr84 * df_cps_std.loc['Kr83(LR)']/df_cps.loc['Kr83(LR)']   #std [cps]
-    Kr86 = df_cps.loc['Kr83(LR)'] * 17.279/11.5             #[cps]      Kr86
+    Kr86 = df_cps.loc['Kr83(LR)'] * 17.279/11.5     
+            #[cps]      Kr86
     Kr86_std = Kr86 * df_cps_std.loc['Kr83(LR)']/df_cps.loc['Kr83(LR)']         
-    Zr90 = df_cps.loc['Zr91(LR)'] * 51.45/11.22            #11.22 at% of Zr 91
+    Zr90 = df_cps.loc['Zr91(LR)'] * 51.45/11.22       
+                    #11.22 at% of Zr 91
     Zr90_std = Zr90 * df_cps_std.loc['Zr91(LR)']/df_cps.loc['Zr91(LR)']
 
     print(' --- Zr90 measured - natural Zr90 stimated (from nat Zr91): ----------')
@@ -3769,22 +3846,23 @@ def ICPMS_Sr_correction(df_cps, df_cps_rsd, Sr88_fis_ab = 50.94,
     print('------------------------------------------------------\n')
 
     #C 2) Compute Sr 84, 86
-    Sr84 = df_cps.loc['Sr84(LR)'] - Kr84                #Nat Sr84
+    Sr84 = df_cps.loc['Sr84(LR)'] - Kr84          #Nat Sr84
     Sr84_std = np.sqrt(df_cps_std.loc['Sr84(LR)']**2 + Kr84_std**2)
-    Sr86 = df_cps.loc['Sr86(LR)'] - Kr86                #Nat Sr86
+    Sr86 = df_cps.loc['Sr86(LR)'] - Kr86          #Nat Sr86
     Sr86_std = np.sqrt(df_cps_std.loc['Sr86(LR)']**2 + Kr86_std**2)
     Sr86_rsd =  Sr86_std/Sr86*100               #%rsd
                     #Low values for rsd of Sr86!!
-    #Note Sr84 might be <0 if there is a lot of Kr!!! ==> not good to use for Sr88 
-    #determination
+    #Note Sr84 might be <0 if there is a lot of Kr!!! ==> not 
+    #good to use for Sr88 determination
     
     # 3) Compute nat Sr 88 based on nat Sr 86. 
-    Sr88 = Sr86 * 82.58 / 9.86              #9,86 at% of Sr86
+    Sr88 = Sr86 * 82.58 / 9.86     #9,86 at% of Sr86
     Sr88_std = Sr88 * Sr86_std/Sr86  #std [cps]
-    Sr88_rsd = Sr88_std/Sr88*100                    #%rsd  low values obtained!
+    Sr88_rsd = Sr88_std/Sr88*100     #%rsd  low values obtained!
     
     print(' --- Sr88 measured - natural Sr 88 stimated (from nat Sr86): ----------')
-    print(((df_cps.loc['Sr88(LR)'] - Sr88)[df_cps.columns[Sa_start_column-1:Sa_start_column-1+N_sa]]
+    print(((df_cps.loc['Sr88(LR)'] - Sr88)[df_cps.columns[
+        Sa_start_column-1:Sa_start_column-1+N_sa]]
             ).round(2) )
     print('If Sr88 meas > natural Sr88 stimated, we have fission Sr88 there!!')
     print('------------------------------------------------------\n')
@@ -3792,41 +3870,50 @@ def ICPMS_Sr_correction(df_cps, df_cps_rsd, Sr88_fis_ab = 50.94,
     # ------ 4) Computte fission Sr 88 and Sr 90
     Sr88_fis = df_cps.loc['Sr88(LR)'] - Sr88
     Sr88_fis_std = np.sqrt(df_cps_std.loc['Sr88(LR)']**2 + Sr88_std**2)
-    Sr88_fis_rsd = Sr88_fis_std /Sr88_fis * 100             #%rsd, blows up here!!
-            #Makes sense, if A = B-C, and B \simeq C, then A<<, but \Delta A no, so deltaA/A >>>
+    Sr88_fis_rsd = Sr88_fis_std /Sr88_fis * 100      
+            #%rsd, blows up here!!
+    #Makes sense, if A = B-C, and B \simeq C, then A<<, 
+    #but \Delta A no, so deltaA/A >>>
     Sr90_fis = df_cps.loc['Zr90(LR)'] - Zr90
     Sr90_fis_std = np.sqrt(df_cps_std.loc['Zr90(LR)']**2 + Zr90_std**2)
     Sr90_fis_rsd = Sr90_fis_std /Sr90_fis * 100                 #%rsd, blows up here!!
 
     #----------- 5) Overwriting the Zr90
     '''
-    Since 90 was both Sr90, Zr90, I will rewrite the Zr90, remvoing the Sr90 
-    contribution. But before doing that, since sometimes, if no fission Sr90 present,
-    the computed Sr90 is <0, not to overstimate Zr90, I will replace those numbers by :
+    Since 90 was both Sr90, Zr90, I will rewrite the Zr90, remvoing
+    the Sr90 contribution. But before doing that, since sometimes,
+    if no fission Sr90 present, the computed Sr90 is <0, not to
+    overstimate Zr90, I will replace those numbers by :
             -0 for doing the operation
             
     And after, for printing the output:
             -NaN for printing an output
             
-    If values are replaces by 0, the std calc should also be modified accordingly.
+    If values are replaces by 0, the std calc should also be
+    modified accordingly.
     
     '''
-    Sr90_fis = Sr90_fis.clip(lower = 0)         #replcaing negative values by 0!
-    epsilon = 1e-14                     #for the std correction adaptation
+    Sr90_fis = Sr90_fis.clip(lower = 0)     
+                #replcaing negative values by 0!
+    epsilon = 1e-14        #for the std correction adaptation
     Sr90_fis_std =  Sr90_fis_std * Sr90_fis/(Sr90_fis+epsilon)
     
-        #modifying the std accordingly; when value is 0, the st will also be 0. 
-        #no change otherwise (x/(x+epsilon) = 1, the epsilon is to avoid
-        #avoid numerical error of division by 0)
+        #modifying the std accordingly; when value is 0, the st 
+        #will also be 0. 
+        #no change otherwise (x/(x+epsilon) = 1, the epsilon is to
+        #avoid avoid numerical error of division by 0)
         
-    df_cps.loc['Zr90(LR)'] = df_cps.loc['Zr90(LR)']-Sr90_fis #Net Zr90, 90 - Sr90
-    df_cps_std.loc['Zr90(LR)'] = np.sqrt(df_cps_std.loc['Zr90(LR)']**2 + Sr90_fis_std**2)
-                                #net Zr90 std
+    df_cps.loc['Zr90(LR)'] = df_cps.loc['Zr90(LR)']-Sr90_fis 
+                    #Net Zr90, 90 - Sr90
+    df_cps_std.loc['Zr90(LR)'] = np.sqrt(df_cps_std.loc['Zr90(LR)'
+            ]**2 + Sr90_fis_std**2)     #net Zr90 std
         
     
     # --- Pringing the fission Sr -----------
-    Sr90_fis = Sr90_fis.replace(0, np.nan)    #replace 0 from nan, to avoid missinterpreatation
-    Sr90_fis_rsd = Sr90_fis_std /Sr90_fis * 100         #recomputing with the NaN
+    Sr90_fis = Sr90_fis.replace(0, np.nan)    
+            #replace 0 from nan, to avoid missinterpreatation
+    Sr90_fis_rsd = Sr90_fis_std /Sr90_fis * 100   
+                #recomputing with the NaN
     
     print('----------- Fission-produced Sr88 --------------')
     print(((Sr88_fis)[df_cps.columns[Sa_start_column-1:Sa_start_column-1+N_sa]]
@@ -3842,11 +3929,13 @@ def ICPMS_Sr_correction(df_cps, df_cps_rsd, Sr88_fis_ab = 50.94,
             ).round(1) )    
     print('-----------------------------------------\n')
     
-    #Check, checking if stimated abundances ratio matches ORIGEN abundances!!
+    #Check, checking if stimated abundances ratio matches ORIGEN 
+    #abundances!!
 
     '''
-    We can also check if fiss Sr80 and Fiss Sr90 confirm each other, based on the
-    abundances, now in wt%!! ORIGEN gives that (or at least that I a aware of!)
+    We can also check if fiss Sr80 and Fiss Sr90 confirm each other,
+    based on the abundances, now in wt%!! ORIGEN gives that
+    (or at least that I a aware of!)
     
     Sr88/ ab Sr88 should be approx = Sr90/ab Sr90
     
@@ -3876,10 +3965,11 @@ def ICPMS_Sr_correction(df_cps, df_cps_rsd, Sr88_fis_ab = 50.94,
     
     # ------------Output,including new variables in old ones -------------
     '''
-    Okay, we need to include now the computed Sr90 in the cps and %rsd variables.
-    But, to avoid re-running this file without adding multiple rows with Sr90,
-    for example to check the printed info, I will only do the writing if Sr90
-    is not found in the df_cps.
+    Okay, we need to include now the computed Sr90 in the cps and
+    %rsd variables. But, to avoid re-running this file without
+    adding multiple rows with Sr90, for example to check the
+    printed info, I will only do the writing if Sr90 is not found
+    in the df_cps.
     
     The Sr90 will be placed before the Zr90!
     
@@ -3889,12 +3979,14 @@ def ICPMS_Sr_correction(df_cps, df_cps_rsd, Sr88_fis_ab = 50.94,
     
     print('Note negative Sr90 are changed to NaN in the saved variables !!!! \n')
     
-    if 'Sr90(LR)' in df_cps.index:      #if Sr90 already there, not doing anything!
+    if 'Sr90(LR)' in df_cps.index:     
+        #if Sr90 already there, not doing anything!
         print('Sr90(LR) already exist in cps/rsd variables, so will not add it again!')    
         df_cps_new = df_cps
         df_cps_rsd_new= df_cps_rsd
         
-    else:                   #Sr90 not present, so I need to do all the writing procedure
+    else:    
+    #Sr90 not present, so I need to do all the writing procedure
     
         Zr90_row = np.where(df_cps.index == 'Zr90(LR)')[0][0]
 
@@ -3904,15 +3996,17 @@ def ICPMS_Sr_correction(df_cps, df_cps_rsd, Sr88_fis_ab = 50.94,
         df_cps2_2 = df_cps.iloc[Zr90_row:,:]        #2nd half
                 #1st element there is Zr90
     
-        df_cps1_2.loc['Sr90(LR)'] = Sr90_fis        #adding the new data
+        df_cps1_2.loc['Sr90(LR)'] = Sr90_fis 
+                #adding the new data
     
         #merging them again
-        df_cps_new = pd.concat([df_cps1_2, df_cps2_2])      #merging them again!
+        df_cps_new = pd.concat([df_cps1_2, df_cps2_2])  
+                    #merging them again!
     
         #And now we need to do the same for the %rsd
-        df_cps_rsd_1_2 = df_cps_rsd.iloc[:Zr90_row,:]        #1st half
+        df_cps_rsd_1_2 = df_cps_rsd.iloc[:Zr90_row,:]    #1st half
             #-7 because data start in row 7 (Co59)
-        df_cps_rsd_2_2 = df_cps_rsd.iloc[Zr90_row:,:]        #2nd half
+        df_cps_rsd_2_2 = df_cps_rsd.iloc[Zr90_row:,:]    #2nd half
                 #1st element there is Zr90
     
         df_cps_rsd_1_2.loc['Sr90(LR)'] = (Sr90_fis_std/Sr90_fis*100).replace(np.inf,0)
@@ -3926,13 +4020,16 @@ def ICPMS_Sr_correction(df_cps, df_cps_rsd, Sr88_fis_ab = 50.94,
     '''
     I will write in a single excel 2 excel sheets:
         1) With the cps data
-        2) With cps_rsd data (what I was normally using, not to alter the procedures)
+        2) With cps_rsd data (what I was normally using, not to 
+                             alter the procedures)
               
     Writing them in the usual icpms.
     
-    That requires to write the info int he variables. We want to write Sr90, but
-    not write it at the end of the df, rather where it should be, before Zr90(LR)
-    Hence, we need to find where that is, and place it before. AN easy ways is:
+    That requires to write the info int he variables. We want to
+    write Sr90, but not write it at the end of the df, rather
+    where it should be, before Zr90(LR)
+    Hence, we need to find where that is, and place it before. An
+    easy ways is:
         .to split the df in 2, absed on that position
         . Add the new column at the end of df 1
         . MErge again df 1 and 2
@@ -3942,39 +4039,40 @@ def ICPMS_Sr_correction(df_cps, df_cps_rsd, Sr88_fis_ab = 50.94,
 
     # -------- cps sheet ---------
     df_cps_new.to_excel(writer, sheet_name = 'cps_Sr_corr', startrow = 6, 
-                        header = False, freeze_panes = (6, 1))  
+                header = False, freeze_panes = (6, 1))  
     #Formating
     excel_sheet = writer.sheets['cps_Sr_corr']
     bold_format = writer.book.add_format({'bold': True})      
     excel_sheet.write_row('B2', df_cps_new.columns, bold_format)     
     #Write from cell B2 with the numer of columns. Note B2 is column B, row 2
-    excel_sheet.write_row('B1', range(1, len(df_cps_new.columns) + 1), bold_format)  
-                                #2nd row with columns names
+    excel_sheet.write_row('B1', range(1, len(df_cps_new.columns) + 1), 
+            bold_format)  #2nd row with columns names
     excel_sheet.write_row('B3', [None] * len(df_cps_new.columns))            
                                 #row 3 empty
     excel_sheet.write_row('B4', ['Net <Int>'] * len(df_cps_new.columns))         
-                                #row 4 with a value repeated
+            #row 4 with a value repeated
     excel_sheet.write_row('B5', ['[cps]'] * len(df_cps_new.columns))     
-                                #row 5 with a value repeated
+            #row 5 with a value repeated
 
     # -------- rsd sheet ---------
-    df_cps_rsd_new.to_excel(writer, sheet_name = '%rsd_Sr_corr', startrow = 6, 
-                        header = False, freeze_panes = (6, 1))  
+    df_cps_rsd_new.to_excel(writer, sheet_name = '%rsd_Sr_corr', 
+        startrow = 6, 
+           header = False, freeze_panes = (6, 1))  
     #Formating
     excel_sheet = writer.sheets['%rsd_Sr_corr']
     bold_format = writer.book.add_format({'bold': True})      
     excel_sheet.write_row('B2', df_cps_rsd_new.columns, bold_format)     
     #Write from cell B2 with the numer of columns. Note B2 is column B, row 2
     excel_sheet.write_row('B1', range(1, len(df_cps_rsd_new.columns) + 1), bold_format)  
-                                #2nd row with columns names
+        #2nd row with columns names
     excel_sheet.write_row('B3', [None] * len(df_cps_rsd_new.columns))            
                                 #row 3 empty
     excel_sheet.write_row('B4', ['Net <Int>'] * len(df_cps_rsd_new.columns))         
-                                #row 4 with a value repeated
+        #row 4 with a value repeated
     excel_sheet.write_row('B5', ['[cps]'] * len(df_cps_rsd_new.columns))     
-                                #row 5 with a value repeated
+        #row 5 with a value repeated
 
-    writer.close()                 #critical step, to save the excel xD
+    writer.close()     #critical step, to save the excel xD
     
     print('-----------------------------------------------------')
     print('Ending the Sr correction')
@@ -3984,52 +4082,75 @@ def ICPMS_Sr_correction(df_cps, df_cps_rsd, Sr88_fis_ab = 50.94,
     #Lets return both variables also here!
     #maybe return also fiss Sr88 fiss and nat??
         
-    Output = {'dat' : df_cps_new, 
-              '%rsd': df_cps_rsd_new,
-              'Fission Sr88/Sr90': Fission_ratio,
-              'Fission Sr88': Sr88_fis, 'Fission Sr88 std': Sr88_fis_std,
-              'Fission Sr88 %rsd': Sr88_fis_rsd,
-              'Fission Sr90': Sr90_fis,
-              'Fission Sr90 %rsd':  Sr90_fis_rsd}
+    Output = {'dat' : df_cps_new, '%rsd': df_cps_rsd_new,
+     'Fission Sr88/Sr90': Fission_ratio,
+     'Fission Sr88': Sr88_fis, 'Fission Sr88 std': Sr88_fis_std,
+     'Fission Sr88 %rsd': Sr88_fis_rsd,
+    'Fission Sr90': Sr90_fis,'Fission Sr90 %rsd':  Sr90_fis_rsd}
     
     return Output
 
 
 
 #--------------------------------------------
-# %%    	           1.22) Isotopes to elements 
+# %%    	       1.22) Isotopes to elements 
 #--------------------------------------------
 def ICPMS_Isot_to_Elem(df, df_std, Debug = False, Radiaoct_here = False):
     '''
-    Function that will take an ICP-MS datasheet (in df format) and will merge 
-    all the isotopes to have elemental data (in ppb/conc format). That is:
+    Function that will take an ICP-MS datasheet (in df format) and 
+    will merge all the isotopes to have elemental data 
+    (in ppb/conc format). That is:
         .Merge all (LR): U(LR) = sum (U233,U234,...), Eu(LR), etc
         .Merge all (MR): Si(MR) = sum (Si28, Si29..), U(MR), etc
     
     We can simply sum; [Si] = [Si28] + [Si29] + [Si30]? Yes:
-    g Si/g tot = (g Si28+gSi29+g Si30)/gtot = [Si28] + [Si29] + [Si30]
+    g Si/g tot = (g Si28+gSi29+g Si30)/gtot = [Si28] + [Si29] + 
+        [Si30]
     
-    ACtually not for all the elements, since some sammes have interferences. For 
-    those, you should not take those masses into acccount, rather use the other
-    isotopes to stimate elemental conc: for Sr, Sr87 has interefernces (Rb87), so
-    if we do [Sr] = sum (Sr), the value will be high. YOu should do:
-        [Sr] = sum (isot without inter) / sum (wt% of those isotopes) * 100
+    ACtually not for all the elements, since some have isobaric
+    interferences. For those, you should not take those masses 
+    into acccount, rather use the other isotopes to stimate elemental
+    conc: for Sr, Sr87 has interefernces (Rb87), so if we do
+    [Sr] = sum (Sr), the value will be high. YOu should do:
+        [Sr] = sum (isot without inter) / sum (wt% of 
+                        those isotopes) * 100
         
-    That I will do. Hence I need to read wt%, from the excel. This funciton also
-    contains the list with all the interferences, from ICPMS excels (Calib sheets)
+    being wt% the weight percentage.
+    That I will do. Hence I need to read wt%, from the excel. 
+    This funciton also contains the list with all the interferences,
+    from ICPMS excels (Calib sheets)
     
-    Note that calculations would also needed for the other interefering isotopes.
-    Eg, Mo92. Int he excel it is writen Zr92, so for Zr is computed with the wt%. 
-    But for Mo would also need to be done, since not all the isotopes are written,
+    Note that calculations would also needed for the other 
+    interefering isotopes. Eg, Mo92. Int he excel it is writen 
+    Zr92, so for Zr is computed with the wt%. But for Mo would
+    also need to be done, since not all the isotopes are written,
     Mo92 is missing (interferni).
     
     The function is done such that:
             .If no interference, just sum the isotopes
-            .If interferences, then do the parcial sum/ parcial sum wt% * 100
-    wt% not defined for radioactive isotopes, so we need to improve this for
-    radioactive elements with interferences!!
+            .If interferences, then do the parcial sum/ parcial
+        sum wt% * 100
+    wt% not defined for radioactive isotopes. In such case,
+    fission ratios from ORIGEN2 should be used.
     
-    Uncertainty computed using quadratic propagation.
+    For the radiaoctive case:
+    i) If you are interested on Sr, Sr90 is radioactive isotope
+        with natural interference, Zr90. The sheet you
+        load should have a row with Sr90. I have a function to
+        do this
+    ii) Cs have also radioactive isotopes (134, 137), adn they have
+        interferences with Ba. I did a function to separate them.
+    iii) Pu have (radioactive) isotopes with interferences (Am241). I
+              did a function to separate them. 
+    
+    Hence, I need to run the CsPu interference correction beforehand,
+    and use that data, if I am interested in those elements. In 
+    case you are also interested in Sr, the Sr corrected sheet must
+    be loaded for the CsPu function. And that output, should be the
+    input in this function.
+    
+    
+    Uncertainties computed using quadratic propagation.
         
     Created by scholargpt, adapted by me. AI works for me bro!
     Function checked with excel (F vs NF)
@@ -4039,10 +4160,11 @@ def ICPMS_Isot_to_Elem(df, df_std, Debug = False, Radiaoct_here = False):
             -indexes are isotopes
             -Each column is a sample
         .df_std: same but with their stds
-        .Radiaoct_here: boolean to indicate wheather radioactive isotopes could be 
-            found or not. TO use wt% data with those or not
-        .Debug: boolean to indicate if you want the output not considering the 
-            interferences
+        .Radiaoct_here: boolean to indicate wheather radioactive 
+        isotopes could be. Default: False
+        found or not. TO use wt% data with those or not
+        .Debug: boolean to indicate if you want the output not 
+        considering the interferences. Default: False
     *Outputs
         .Dictionary with:
             .df
@@ -4051,63 +4173,70 @@ def ICPMS_Isot_to_Elem(df, df_std, Debug = False, Radiaoct_here = False):
             
             
     %---------- To Do: -----------
-        *As you identify more interfering isotopes/elemens, write them, update the
-        function!
+        *As you identify more interfering isotopes/elemens, write
+        them, update the function!
         *Sort Sr issue (bent released it)
-        
     '''
     
     #---- 0) Pre-requisites ------------
     '''
-    The most complete list of intereference masses are listed below. From that,
-    we might not measure the same. WE need to select the ones we measured
+    The most complete list of intereference masses are listed below. 
+    From that, we might not measure the same. WE need to select 
+    the ones we measured
     '''
-    Isob_interf = ['Sr87(LR)','Zr92(LR)', 'Zr94(LR)', 'Zr96(LR)', 'Ru102(LR)',
-                   'Ru104(LR)', 'Sn120(LR)', 'Sn122(LR)', 'Sn122(LR)', 
-                   'Sb123(LR)','Te124(LR)', 'Te124(LR)','Ce142(LR)',
-                   'Nd144(LR)','Nd148(LR)','Sm150(LR)','Sm152(LR)','Sm154(LR)',
-                   'Gd156(LR)','Gd158(LR)','Gd160(LR)','Dy162(LR)','Dy164(LR)',
-                   'Er168(LR)','Yb170(LR)','Yb174(LR)','Yb176(LR)',
-                   #Cm248=Th232 + O. Note no fiss produced Cm248!
-                   'Ti48(MR)','Ti50(MR)','Cr54(MR)','Ni58(MR)','Zn64(MR)',
-                   'Ge70(MR)','Ge74(MR)','Se76(MR)',
-                   #Repeatitions beggin for MR
-                   'Sr87(MR)','Zr92(MR)', 'Zr94(MR)', 'Zr96(MR)']
-            #Element having isotopes with interferences!! In115 excluded (IS)
+    Isob_interf = ['Sr87(LR)','Zr92(LR)', 'Zr94(LR)', 'Zr96(LR)', 
+        'Ru102(LR)',
+        'Ru104(LR)', 'Sn120(LR)', 'Sn122(LR)', 'Sn122(LR)', 
+        'Sb123(LR)','Te124(LR)', 'Te124(LR)','Ce142(LR)',
+        'Nd144(LR)','Nd148(LR)','Sm150(LR)','Sm152(LR)','Sm154(LR)',
+        'Gd156(LR)','Gd158(LR)','Gd160(LR)','Dy162(LR)','Dy164(LR)',
+        'Er168(LR)','Yb170(LR)','Yb174(LR)','Yb176(LR)',
+        #Cm248=Th232 + O. Note no fiss produced Cm248!
+        'Ti48(MR)','Ti50(MR)','Cr54(MR)','Ni58(MR)','Zn64(MR)',
+        'Ge70(MR)','Ge74(MR)','Se76(MR)',
+        #Repeatitions beggin for MR
+        'Sr87(MR)','Zr92(MR)', 'Zr94(MR)', 'Zr96(MR)']
+    #Element having isotopes with interferences!! In115 excluded (IS)
             #This are isotope list in icpms excel
             #From excel spot, comparing Isotpes used for calib
             
-    Elem_Interf = ['Rb(LR)', 'Mo(LR)', 'Pd(LR)', 'Te(LR)', 'Rb(LR)', 'Nd(LR)',
-                   'Sm(LR)', 'Gd(LR)', 'Dy(LR)','Er(LR)','Yb(LR)','Hf(LR)',
-                   'Lu(LR)',
-                   'Ca(MR)','V(MR)','Cr(MR)','Fe(MR)','Ni(MR)',
-                   'Zn(MR)','Ge(MR)']   #Interfering elements. These are the 
-        #elements with conflicintg isotopes, but that not appear in the icpms index list
-        #eg: Sr87 appear and is Sr87 Rb87, hence Rb is written here.
+    Elem_Interf = ['Rb(LR)', 'Mo(LR)', 'Pd(LR)', 'Te(LR)', 'Rb(LR)', 
+    'Nd(LR)', 'Sm(LR)', 'Gd(LR)', 'Dy(LR)','Er(LR)','Yb(LR)','Hf(LR)',
+    'Lu(LR)',
+        'Ca(MR)','V(MR)','Cr(MR)','Fe(MR)','Ni(MR)',
+    'Zn(MR)','Ge(MR)']   #Interfering elements. These are the 
+  #elements with conflicintg isotopes, but that not appear in the 
+  #icpms index list eg: Sr87 appear and is Sr87 Rb87, hence Rb is
+  #written here.
         
     
     #Are we dfealing with radioactive material? If so use at we radioact
     
     if Radiaoct_here == True:
-            excel_dat = At_we_rad       #use data with radioactive material
+            excel_dat = At_we_rad  
+                #use data with radioactive material
     else:
-            excel_dat = At_we_nat   #use data with natural material
+            excel_dat = At_we_nat       
+                    #use data with natural material
      
     #The interefernces present in the give df we can get easily:
-    Interf_here = []     #to sotre the intereferences present in the df given
+    Interf_here = []     
+    #to sort the intereferences present in the df given
     for index in df.index:          #for each isotoe
-        if index in Isob_interf:        #if present in the list, store it
+        if index in Isob_interf:        
+                #if present in the list, store it
             Interf_here.append(index)
     
     
     # Extract element and resolution using regex
     def parse_label(label):
         '''
-        Intermediate function that, given ICP-MS nuclide, like U238(LR),
-        will return "U(LR)", getting element and resolution (string)
+        Intermediate function that, given ICP-MS nuclide, like 
+        U238(LR), will return "U(LR)", getting element and resolution (string)
         '''
         
-        match = re.match(r"([A-Za-z]+)[0-9]*(?:\((LR|MR)\))(?:_.*)?", label)
+        match = re.match(r"([A-Za-z]+)[0-9]*(?:\((LR|MR)\))(?:_.*)?", 
+                label)
             #Match pattern
             #r"[A-Za-z] to find any letter
             #r"\d for a digit
@@ -4115,12 +4244,13 @@ def ICPMS_Isot_to_Elem(df, df_std, Debug = False, Radiaoct_here = False):
         if match:       #If a match is found:
             element = match.group(1)
             resolution = match.group(2)
-            return f"{element}({resolution})"  #This is U(LR) for ex
+            return f"{element}({resolution})"  
+                    #This is U(LR) for ex
         else:
             return None  # Handle malformed data gracefully
 
-    #I need to put the index as a column to do this, a new df is create not
-    #to alter the original one:
+    #I need to put the index as a column to do this, a new df is 
+    #create not to alter the original one:
     df2 = df.copy()
     df2['Element(Res)'] = df2.index.to_series().apply(parse_label)
             #create the parsed label: U(LR), Si(MR), etc as index
@@ -4141,16 +4271,20 @@ def ICPMS_Isot_to_Elem(df, df_std, Debug = False, Radiaoct_here = False):
    #thats the sum of all the isotopes. Forgetting about interf
     
     '''
-    Now the magic should start. For non interferences elemtns, sum them, what I
-    was doing before. For interferences, different, using the %at data.
+    Now the magic should start. For non interferences elemtns, sum 
+    them, what I was doing before. For interferences, different, 
+    using the %at data.
     
-    XYou need to identify interference-free isotopes for the interference cases
+    XYou need to identify interference-free isotopes for the 
+    interference cases
     
     '''
     df_Elem = pd.DataFrame(index = df_grouped.index,
-                    columns = df.columns)    #Empty Df to fill with elemental data
+                    columns = df.columns)    
+        #Empty Df to fill with elemental data
     df_Elem_std = pd.DataFrame(index = df_grouped.index,
-                    columns = df.columns)    #Empty Df to fill with elemental data std
+                    columns = df.columns)    
+        #Empty Df to fill with elemental data std
     #
     
     #Now the big loop:
@@ -4158,7 +4292,8 @@ def ICPMS_Isot_to_Elem(df, df_std, Debug = False, Radiaoct_here = False):
     for index in df_Elem.index:        #loop throught all elements in the df
         Isotopes = df_clean.loc[df_clean['Element(Res)'] == index] 
                         #df with the isotopes for the given element
-        Isotopes_std = df_clean_std.loc[df_clean_std['Element(Res)'] == index] 
+        Isotopes_std = df_clean_std.loc[df_clean_std['Element(Res)'
+                            ] == index] 
         #
         if any(Isotope in Interf_here for Isotope in Isotopes.index
                ) or index in Elem_Interf:   #check if any 
@@ -4207,12 +4342,13 @@ def ICPMS_Isot_to_Elem(df, df_std, Debug = False, Radiaoct_here = False):
     print(Interf_here)
     print('---------------------')
     if Debug == True:
-        return {'dat' : df_Elem, 'dat_interferences_not_removed': df_grouped} 
+        return {'dat' : df_Elem, 
+                'dat_interferences_not_removed': df_grouped} 
         #Note df_grouped > df_Elem, which amkes makes considering the overstimation
         #for the case with intereferences. Function must be checked, but looking good!
     else:
         return {'dat': df_Elem, 'std': df_Elem_std, 
-                '%rsd': df_Elem_std/df_Elem * 100, 'Interf': Interf_here}
+        '%rsd': df_Elem_std/df_Elem * 100, 'Interf': Interf_here}
     
     
 #%% ------------- 1.19.1) Isotopes to elements, dictionary version ##############

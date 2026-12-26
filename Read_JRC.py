@@ -2335,27 +2335,31 @@ def ICPMS_KdQe_calc_Ad (df_MS, df_MS_std, df_dat, df_dat_std, df_VoM_disol,
 def ICPMS_MeanStd_calculator (df_dat, df_dat_std = None, 
         Nrepl = 2, Debug = 0):
     '''
-    Function that will compute the mean and the standar deviation of:
+    Function that will compute the mean and the standard deviation 
+    between replicates of:
     .the measuring sequence (df). Note we measure 2 or 3 replicates,
         OR
     .a df series, like the shaking time
-    This function will ocmpute the average and sigma, 
+    This function will compute the average and sigma, 
     ready to plot them :)
 
     If we have N measurements: x_1, x_2,..., x_N, the mean 
     value is simply
-        <x> = sum (x_i) /N , i=1,..N
-    The variance (with respect to the mean value) is
-        var = sigma**2 = sum(x_i-<x>)**2, i =1, ..N
-    The std of the distribution is 
-        std = sqrt(var)/N-1 
+        <x> = sum (x_i) /N , i=1,..N .
+        
+    The sample variance (with respect to the mean value) is
+        s^2 = (1/(N - 1)) * sum((x_i - <x>)^2),
+        
+    using ddof = 1 (using N-1 in the division). The sample standard
+    deviation is:
+        std = sqrt(s^2) = sqrt( sum((x_i - <x>)^2) / (N - 1) ).
+        
+    As additional info, the standard error of the mean, SEM, would be:
+        SEM = s / sqrt(N)
     
-    We would be as well intersted in the standard deviation of the
-    mean, which is:
-        std_mean = std /sqrt(N)
-    This I was not applying in the past! (10/26). 
+    Nevertheless, this function is not computing this, so far (12/26). 
     
-    A modification was be done, since, if replicates are consitent, 
+    A modification was done, since, if replicates are consitent, 
     the std of the average will be low. But maybe each 
     replicate have a non negligible std, making the average 
     std wrong. Hence, the uncertainty chosen will be the greatest of
@@ -2454,7 +2458,7 @@ def ICPMS_MeanStd_calculator (df_dat, df_dat_std = None,
     
     '''
     #Now I will chose the higher one of the deviations:
-        i) Deviation of the mean performed ( std (mean)/sqrt(N) )
+        i) std of the mean performed
         ii) Mean value of the stds of each single measurement,
                         <stds>
     
@@ -2497,7 +2501,7 @@ def ICPMS_MeanStd_calculator (df_dat, df_dat_std = None,
 
 
 #--------------------------------------------
-#%% ######## 1.15 Cs sep, cumulative conc computer 
+#%%         1.15 Cs sep, cumulative conc computer 
 #--------------------------------------------
 
 def ICPMS_Cumulative_conc_calc(df_ppb, df_ppb_std, V, delta_V = 5,
